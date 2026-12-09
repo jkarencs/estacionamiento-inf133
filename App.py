@@ -49,3 +49,117 @@ def pagina_vehiculos():
 @app.route('/tarifas')
 def pagina_tarifas():
     return render_template("tarifas.html")
+
+
+
+# ============================================
+# API: VEHÍCULOS (CRUD)
+# ============================================
+
+# GET /api/vehiculos - Listar todos los vehículos
+@app.route('/api/vehiculos', methods=['GET'])
+@jwt_required()
+def listar_vehiculos():
+    cursor = mysql.connection.cursor()
+    sql = "SELECT * FROM vehiculo ORDER BY placa"
+    cursor.execute(sql)
+    vehiculos = cursor.fetchall()
+    cursor.close()
+    return jsonify(vehiculos)
+
+
+# GET /api/vehiculos/<placa> - Obtener un vehículo por placa
+@app.route('/api/vehiculos/<string:placa>', methods=['GET'])
+@jwt_required()
+def obtener_vehiculo(placa):
+    cursor = mysql.connection.cursor()
+    sql = "SELECT * FROM vehiculo WHERE placa = %s"
+    cursor.execute(sql, (placa,))
+    vehiculo = cursor.fetchone()
+    cursor.close()
+
+    if vehiculo is None:
+        return jsonify({"error": "Vehículo no encontrado"}), 404
+    return jsonify(vehiculo)
+
+
+# POST /api/vehiculos - Registrar un vehículo
+@app.route('/api/vehiculos', methods=['POST'])
+@jwt_required()
+def registrar_vehiculo():
+    datos = request.get_json(silent=True)
+    if not datos:
+        return jsonify({"error": "Datos inválidos"}), 400
+
+    placa = datos.get('placa')
+    tipo_vehiculo = datos.get('tipo_vehiculo')
+    color = datos.get('color')
+    modelo = datos.get('modelo')
+    ci_dueno = datos.get('CI_dueño') or datos.get('ci_dueno')
+
+    if not placa or not tipo_vehiculo:
+        return jsonify({"error": "Placa y tipo de vehículo son obligatorios"}), 400
+
+    cursor = mysql.connection.cursor()
+    # Verificar si ya existe la placa
+    cursor.execute("SELECT placa FROM vehiculo WHERE placa = %s", (placa,))
+    if cursor.fetchone():
+        cursor.close()
+        return jsonify({"error": "Ya existe un vehículo con esa placa"}), 409
+
+    sql = """INSERT INTO vehiculo (placa, tipo_vehiculo, color, modelo, `CI_dueño`)
+             VALUES (%s, %s, %s, %s, %s)"""
+    cursor.execute(sql, (placa, tipo_vehiculo, color, modelo, ci_dueno))
+    mysql.connection.commit()
+    cursor.close()
+
+    return jsonify({"mensaje": "Vehículo registrado", "placa": placa}), 201
+
+
+# PUT /api/vehiculos/<placa> - Modificar un vehículo
+@app.route('/api/vehiculos/<string:placa>', methods=['PUT'])
+@jwt_required()
+def modificar_vehiculo(placa):
+    datos = request.get_json(silent=True)
+    if not datos:
+        return jsonify({"error": "Datos inválidos"}), 400
+
+    tipo_vehiculo = datos.get('tipo_vehiculo')
+    color = datos.get('color')
+    modelo = datos.get('modelo')
+    ci_dueno = datos.get('CI_dueño') or datos.get('ci_dueno')
+
+    cursor = mysql.connection.cursor()
+    cursor.execute("SELECT placa FROM vehiculo WHERE placa = %s", (placa,))
+    if not cursor.fetchone():
+        cursor.close()
+        return jsonify({"error": "Vehículo no encontrado"}), 404
+
+    sql = """UPDATE vehiculo 
+             SET tipo_vehiculo = %s, color = %s, modelo = %s, `CI_dueño` = %s
+             WHERE placa = %s"""
+    cursor.execute(sql, (tipo_vehiculo, color, modelo, ci_dueno, placa))
+    mysql.connection.commit()
+    cursor.close()
+
+    return jsonify({"mensaje": "Vehículo modificado", "placa": placa}), 200
+
+
+# DELETE /api/vehiculos/<placa> - Eliminar un vehículo
+@app.route('/api/vehiculos/<string:placa>', methods=['DELETE'])
+@jwt_required()
+def eliminar_vehiculo(placa):
+    cursor = mysql.connection.cursor()
+
+    # Verificar si tiene registros asociados
+    cursor.execute("SELECT COUNT(*) AS total FROM registro WHERE placa = %s", (placa,))
+    resultado = cursor.fetchone()
+    if resultado['total'] > 0:
+        cursor.close()
+        return jsonify({"error": "No se puede eliminar: el vehículo tiene registros asociados"}), 400
+
+    cursor.execute("DELETE FROM vehiculo WHERE placa = %s", (placa,))
+    mysql.connection.commit()
+    cursor.close()
+
+    return jsonify({"mensaje": "Vehículo eliminado", "placa": placa}), 200
