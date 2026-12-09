@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Reportes{% endblock %}
+
+{% block content %}
+
+<div class="cabecera">
+    <div>
+        <span class="etiqueta">Módulo 05 · Problemas 4 y 5</span>
+        <h1>Consultas y reportes</h1>
+        <p>Vehículos estacionados, espacios disponibles e ingresos económicos y ocupación por fecha.</p>
+    </div>
+    <button type="button" class="btn btn-park-oscuro no-imprimir" onclick="window.print()">Imprimir</button>
+</div>
+
+<!-- PROBLEMA 5: INGRESOS POR FECHA -->
+<div class="panel mb-4">
+
+    <div class="panel-titulo flex-wrap">
+        <h2>Ingresos y ocupación por fecha</h2>
+        <form id="formRango" class="d-flex flex-wrap gap-2 align-items-end no-imprimir" novalidate>
+            <div>
+                <label for="desde" class="form-label small mb-1">Desde</label>
+                <input type="date" id="desde" class="form-control">
+            </div>
+            <div>
+                <label for="hasta" class="form-label small mb-1">Hasta</label>
+                <input type="date" id="hasta" class="form-control">
+            </div>
+            <button type="submit" class="btn btn-park">Consultar</button>
+            <button type="button" id="btnTodo" class="btn btn-park-claro">Todo</button>
+        </form>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="dato dato-oscuro">
+                <div class="dato-etiqueta">Total cobrado</div>
+                <div class="dato-valor" id="repTotal">–</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="dato azul">
+                <div class="dato-etiqueta">Ingresos de vehículos</div>
+                <div class="dato-valor" id="repIngresos">–</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="dato">
+                <div class="dato-etiqueta">Promedio por día</div>
+                <div class="dato-valor" id="repPromedio">–</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="dato libre">
+                <div class="dato-etiqueta">Mejor día</div>
+                <div class="dato-valor" id="repMejor" style="font-size:26px">–</div>
+                <div class="dato-pie" id="repMejorMonto">&nbsp;</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <h3 class="h5 text-uppercase text-secondary">Total cobrado por día (Bs)</h3>
+            <div id="grafico" class="grafico" role="img" aria-label="Gráfico de ingresos por fecha"></div>
+            <div id="graficoEtiquetas" class="grafico-etiquetas"></div>
+        </div>
+        <div class="col-lg-5">
+            <div class="tabla-contenedor">
+                <table class="tabla-park">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th class="text-end">Ingresos</th>
+                            <th class="text-end">Espacios</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaIngresos">
+                        <tr class="fila-vacia"><td colspan="4">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <p class="nota-sql">GROUP BY DATE(fecha_hora_entrada) · COUNT(*) · COUNT(DISTINCT id_espacio) · SUM(monto_total)</p>
+</div>
+
+<div class="row g-4">
+
+    <!-- PROBLEMA 4: ESTACIONADOS -->
+    <div class="col-lg-7">
+        <div class="panel h-100">
+            <div class="panel-titulo">
+                <h2>Vehículos estacionados <span class="contador ms-1" id="contadorEstacionados">0</span></h2>
+            </div>
+            <div class="tabla-contenedor">
+                <table class="tabla-park">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Placa</th>
+                            <th>Tipo</th>
+                            <th>Espacio</th>
+                            <th>Entrada</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaEstacionados">
+                        <tr class="fila-vacia"><td colspan="5">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="nota-sql">registro JOIN vehiculo JOIN espacio WHERE fecha_hora_salida IS NULL</p>
+        </div>
+    </div>
+
+    <!-- PROBLEMA 4: DISPONIBLES -->
+    <div class="col-lg-5">
+        <div class="panel h-100">
+            <div class="panel-titulo">
+                <h2>Espacios disponibles <span class="contador ms-1" id="contadorDisponibles">0</span></h2>
+            </div>
+            <div id="listaDisponibles" class="lista-libres">
+                <p class="cargando">Cargando...</p>
+            </div>
+            <p class="nota-sql">espacio WHERE estado = 'Disponible'</p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reportes.js') }}"></script>
+{% endblock %}

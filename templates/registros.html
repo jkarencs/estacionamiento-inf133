@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Entrada y salida{% endblock %}
+
+{% block content %}
+
+<div class="cabecera">
+    <div>
+        <span class="etiqueta">Módulo 01 · Problemas 2 y 3</span>
+        <h1>Entrada y salida</h1>
+        <p>Al ingresar se asigna un espacio disponible; al salir se calcula el monto (horas × precio por hora) y el espacio se libera.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- REGISTRAR ENTRADA -->
+    <div class="col-lg-4">
+        <form id="formEntrada" class="panel panel-form" novalidate>
+
+            <div class="panel-titulo">
+                <h2>Registrar entrada</h2>
+            </div>
+
+            <div class="mb-3">
+                <label for="entradaPlaca" class="form-label">Placa del vehículo</label>
+                <input type="text" id="entradaPlaca" class="form-control mono-input"
+                       list="listaPlacas" maxlength="10" placeholder="2845-LPX"
+                       autocomplete="off" required>
+                <datalist id="listaPlacas"></datalist>
+                <div id="infoVehiculo" class="form-text">Escriba o elija una placa registrada.</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="entradaTarifa" class="form-label">Tarifa</label>
+                <select id="entradaTarifa" class="form-select" required>
+                    <option value="">Cargando tarifas...</option>
+                </select>
+                <div class="form-text">Se elige sola según el tipo del vehículo.</div>
+            </div>
+
+            <div class="mb-4">
+                <label for="entradaEspacio" class="form-label">Espacio</label>
+                <select id="entradaEspacio" class="form-select">
+                    <option value="">Asignar automáticamente</option>
+                </select>
+                <div class="form-text" id="infoLibres">&nbsp;</div>
+            </div>
+
+            <button type="submit" id="btnEntrada" class="btn btn-park w-100">
+                Registrar entrada
+            </button>
+
+            <div id="resultadoEntrada" class="vacio mt-3 d-none"></div>
+        </form>
+    </div>
+
+    <!-- VEHÍCULOS DENTRO -->
+    <div class="col-lg-8">
+        <div class="panel">
+            <div class="panel-titulo flex-wrap">
+                <h2>Vehículos dentro <span class="contador ms-1" id="contadorDentro">0</span></h2>
+                <div class="campo-buscar">
+                    <input type="search" id="buscarDentro" class="form-control"
+                           placeholder="Buscar placa o espacio" aria-label="Buscar vehículo dentro">
+                </div>
+            </div>
+            <div id="listaDentro" class="lista-tickets">
+                <p class="cargando">Cargando...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- HISTORIAL -->
+<div class="panel mt-4">
+
+    <div class="panel-titulo flex-wrap">
+        <h2>Historial de registros <span class="contador ms-1" id="contadorHistorial">0</span></h2>
+        <div class="d-flex flex-wrap gap-2">
+            <select id="filtroEstado" class="form-select" aria-label="Filtrar por estado" style="width:auto">
+                <option value="todos">Todos</option>
+                <option value="dentro">Dentro</option>
+                <option value="finalizados">Finalizados</option>
+            </select>
+            <input type="date" id="filtroFecha" class="form-control" aria-label="Filtrar por fecha de entrada" style="width:auto">
+            <button type="button" id="btnLimpiarFiltros" class="btn btn-park-claro">Limpiar</button>
+        </div>
+    </div>
+
+    <div class="tabla-contenedor">
+        <table class="tabla-park">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Placa</th>
+                    <th>Espacio</th>
+                    <th>Tarifa</th>
+                    <th>Entrada</th>
+                    <th>Salida</th>
+                    <th class="text-end">Monto</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tablaRegistros">
+                <tr class="fila-vacia"><td colspan="8">Cargando...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/registros.js') }}"></script>
+{% endblock %}

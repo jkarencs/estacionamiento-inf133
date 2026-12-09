@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Tarifas{% endblock %}
+
+{% block content %}
+
+<div class="cabecera">
+    <div>
+        <span class="etiqueta">Módulo 04 · Problema 1</span>
+        <h1>Tarifas</h1>
+        <p>Precio por hora de cada tipo de vehículo. Con este precio se calcula el monto al registrar la salida.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- FORMULARIO -->
+    <div class="col-lg-4">
+        <form id="formTarifa" class="panel panel-form" novalidate>
+
+            <div class="panel-titulo">
+                <h2 id="tituloFormTarifa">Nueva tarifa</h2>
+            </div>
+
+            <div class="mb-3">
+                <label for="tipoTarifa" class="form-label">Tipo de tarifa</label>
+                <input type="text" id="tipoTarifa" class="form-control"
+                       maxlength="20" placeholder="Minibus" required>
+                <div class="form-text">Usa el mismo nombre que el tipo de vehículo.</div>
+            </div>
+
+            <div class="mb-4">
+                <label for="precioHora" class="form-label">Precio por hora (Bs)</label>
+                <input type="number" id="precioHora" class="form-control mono-input"
+                       min="0.5" max="9999" step="0.5" placeholder="8.00" required>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" id="btnGuardarTarifa" class="btn btn-park flex-grow-1">
+                    Registrar tarifa
+                </button>
+                <button type="button" id="btnCancelarTarifa" class="btn btn-park-claro d-none">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- TARJETAS -->
+    <div class="col-lg-8">
+        <div class="panel">
+            <div class="panel-titulo">
+                <h2>Precios vigentes <span class="contador ms-1" id="contadorTarifas">0</span></h2>
+            </div>
+            <div id="listaTarifas" class="lista-tarifas">
+                <p class="cargando">Cargando tarifas...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tarifas.js') }}"></script>
+{% endblock %}
