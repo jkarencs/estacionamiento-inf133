@@ -122,10 +122,14 @@ function mostrarTablaEspacios() {
         acciones.appendChild(crearBotonAccion("Editar", false, function () {
             editarEspacio(e);
         }));
-        acciones.appendChild(document.createTextNode(" "));
-        acciones.appendChild(crearBotonAccion("Eliminar", true, function () {
-            eliminarEspacio(e);
-        }));
+
+        // un espacio ocupado no se elimina: primero se registra la salida
+        if (e.estado !== "Ocupado") {
+            acciones.appendChild(document.createTextNode(" "));
+            acciones.appendChild(crearBotonAccion("Eliminar", true, function () {
+                eliminarEspacio(e);
+            }));
+        }
     }
 }
 
@@ -193,7 +197,7 @@ function editarEspacio(e) {
 
     document.getElementById("codigoEspacio").value = e.codigo_espacio;
     document.getElementById("tipoEspacio").value = e.tipo_espacio || "Normal";
-    document.getElementById("estadoEspacio").value = e.estado || "Disponible";
+    prepararEstado(e.estado || "Disponible");
 
     document.getElementById("tituloFormEspacio").textContent = "Editar " + e.codigo_espacio;
     document.getElementById("btnGuardarEspacio").textContent = "Guardar cambios";
@@ -208,11 +212,36 @@ function limpiarFormEspacio() {
 
     idEspacioEditando = null;
     document.getElementById("formEspacio").reset();
+    prepararEstado("Disponible");
 
     document.getElementById("tituloFormEspacio").textContent = "Nuevo espacio";
     document.getElementById("btnGuardarEspacio").textContent = "Registrar espacio";
     document.getElementById("btnCancelarEspacio").classList.add("d-none");
     document.getElementById("formEspacio").classList.remove("editando");
+}
+
+
+// El estado Ocupado no se elige a mano: lo pone la entrada de un vehículo
+// y lo quita su salida. Solo se muestra si el espacio ya está ocupado.
+function prepararEstado(estado) {
+
+    let select = document.getElementById("estadoEspacio");
+    let opcionOcupado = document.getElementById("opcionOcupado");
+    let ayuda = document.getElementById("ayudaEstado");
+    let ocupado = estado === "Ocupado";
+
+    opcionOcupado.hidden = !ocupado;
+    opcionOcupado.disabled = !ocupado;
+    select.disabled = ocupado;
+    select.value = estado;
+
+    if (ocupado) {
+        ayuda.textContent = "Espacio ocupado: se libera al registrar la salida del vehículo.";
+    } else if (idEspacioEditando === null) {
+        ayuda.textContent = "Un espacio nuevo empieza Disponible; pasa a Ocupado cuando entra un vehículo.";
+    } else {
+        ayuda.textContent = "Puede pasarlo a Mantenimiento o volverlo a Disponible.";
+    }
 }
 
 
