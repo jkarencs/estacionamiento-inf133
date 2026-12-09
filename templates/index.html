@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mapa.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="cabecera">
+    <div>
+        <span class="etiqueta">Panel principal</span>
+        <h1 id="saludo">Hola</h1>
+        <p>Estado del estacionamiento en este momento: espacios, vehículos dentro e ingresos.</p>
+    </div>
+    <a href="/registros" class="btn btn-park">+ Registrar entrada</a>
+</div>
+
+<!-- DATOS RÁPIDOS -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="dato libre">
+            <div class="dato-etiqueta">Espacios libres</div>
+            <div class="dato-valor"><span id="datoLibres">–</span><small id="datoTotal"></small></div>
+            <div class="dato-pie">listos para asignar</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="dato ocupado">
+            <div class="dato-etiqueta">Vehículos dentro</div>
+            <div class="dato-valor" id="datoDentro">–</div>
+            <div class="dato-pie">registros sin salida</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="dato azul">
+            <div class="dato-etiqueta">Vehículos registrados</div>
+            <div class="dato-valor" id="datoVehiculos">–</div>
+            <div class="dato-pie">en la base de datos</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="dato dato-oscuro">
+            <div class="dato-etiqueta">Total recaudado</div>
+            <div class="dato-valor" id="datoIngresos">–</div>
+            <div class="dato-pie" id="datoUltimoDia">&nbsp;</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- MAPA -->
+    <div class="col-lg-8">
+        <div class="panel h-100">
+            <div class="panel-titulo">
+                <h2>Mapa del estacionamiento</h2>
+                <a href="/espacios" class="small fw-semibold text-decoration-none">Administrar espacios →</a>
+            </div>
+            <div class="ocupacion mb-3" id="barraOcupacion"></div>
+            <div id="mapaInicio" class="mapa">
+                <p class="cargando mb-3">Cargando espacios...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÚLTIMOS INGRESOS -->
+    <div class="col-lg-4">
+        <div class="panel h-100">
+            <div class="panel-titulo">
+                <h2>Dentro ahora</h2>
+                <span class="contador" id="contadorDentro">0</span>
+            </div>
+            <div id="listaDentro" class="d-flex flex-column gap-2">
+                <p class="cargando">Cargando...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MÓDULOS -->
+<h2 class="mt-5 mb-3 text-uppercase">Módulos del sistema</h2>
+
+<div class="row g-3">
+    <div class="col-md-6 col-lg-4">
+        <a class="modulo" href="/registros">
+            <span class="modulo-numero">01 · PROBLEMAS 2 Y 3</span>
+            <h3>Entrada y salida</h3>
+            <p>Asigna un espacio libre al ingresar y calcula el importe al salir.</p>
+            <span class="modulo-flecha">Abrir →</span>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <a class="modulo" href="/espacios">
+            <span class="modulo-numero">02 · PROBLEMA 1</span>
+            <h3>Espacios</h3>
+            <p>Cajones del estacionamiento: tipo y estado (disponible, ocupado, mantenimiento).</p>
+            <span class="modulo-flecha">Abrir →</span>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <a class="modulo" href="/vehiculos">
+            <span class="modulo-numero">03 · PROBLEMA 1</span>
+            <h3>Vehículos</h3>
+            <p>Placa, tipo, color, modelo y CI del dueño de cada vehículo.</p>
+            <span class="modulo-flecha">Abrir →</span>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <a class="modulo" href="/tarifas">
+            <span class="modulo-numero">04 · PROBLEMA 1</span>
+            <h3>Tarifas</h3>
+            <p>Precio por hora según el tipo de vehículo.</p>
+            <span class="modulo-flecha">Abrir →</span>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <a class="modulo" href="/reportes">
+            <span class="modulo-numero">05 · PROBLEMAS 4 Y 5</span>
+            <h3>Reportes</h3>
+            <p>Vehículos estacionados, espacios libres e ingresos por fecha.</p>
+            <span class="modulo-flecha">Abrir →</span>
+        </a>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
+<script src="{{ url_for('static', filename='js/inicio.js') }}"></script>
+{% endblock %}
