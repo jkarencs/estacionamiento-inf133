@@ -1,0 +1,21 @@
+# Credenciales
+.env
+.env.*
+
+# Permitir archivo de ejemplo
+!.env.example
+
+# Entorno virtual
+.venv/
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+.whl
+venv.bak/
+.env
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
