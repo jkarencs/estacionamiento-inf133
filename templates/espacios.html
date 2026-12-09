@@ -46,10 +46,11 @@
                 <label for="estadoEspacio" class="form-label">Estado</label>
                 <select id="estadoEspacio" class="form-select" required>
                     <option value="Disponible">Disponible</option>
-                    <option value="Ocupado">Ocupado</option>
                     <option value="Mantto">Mantenimiento</option>
+                    <!-- solo se muestra al editar un espacio que ya está ocupado -->
+                    <option value="Ocupado" id="opcionOcupado" hidden disabled>Ocupado</option>
                 </select>
-                <div class="form-text">Al registrar entradas y salidas el estado cambia solo.</div>
+                <div class="form-text" id="ayudaEstado">Un espacio nuevo empieza Disponible; pasa a Ocupado cuando entra un vehículo.</div>
             </div>
 
             <div class="d-flex gap-2">

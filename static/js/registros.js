@@ -473,11 +473,14 @@ function mostrarHistorial() {
 // DELETE /api/registros/<id>
 function eliminarRegistro(r) {
 
-    confirmarAccion(
-        "Eliminar registro",
-        "¿Desea eliminar el registro #" + r.id_registro + " de " + r.placa + "? Esta acción no se puede deshacer.",
-        "Eliminar"
-    )
+    let texto = "¿Desea eliminar el registro #" + r.id_registro + " de " + r.placa + "? Esta acción no se puede deshacer.";
+
+    // si el vehículo sigue dentro, el backend también libera su espacio
+    if (!r.fecha_hora_salida) {
+        texto += " El vehículo sigue dentro: el espacio " + codigoDeEspacio(r) + " quedará Disponible.";
+    }
+
+    confirmarAccion("Eliminar registro", texto, "Eliminar")
     .then(function (aceptado) {
 
         if (!aceptado) return;
