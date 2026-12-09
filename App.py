@@ -259,3 +259,32 @@ def eliminar_tarifa(id):
     cursor.close()
 
     return jsonify({"mensaje": "Tarifa eliminada", "id": id}), 200
+
+
+
+# ============================================
+# MANEJO DE ERRORES JWT
+# ============================================
+
+@jwt.unauthorized_loader
+def missing_token_callback(error):
+    return jsonify({"error": "Token de acceso requerido"}), 401
+
+
+@jwt.invalid_token_loader
+def invalid_token_callback(error):
+    return jsonify({"error": "Token inválido"}), 401
+
+
+@jwt.expired_token_loader
+def expired_token_callback(jwt_header, jwt_payload):
+    return jsonify({"error": "Token expirado"}), 401
+
+
+
+# ============================================
+# EJECUCIÓN
+# ============================================
+
+if __name__ == '__main__':
+    app.run(debug=True)
