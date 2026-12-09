@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}Estacionamiento{% endblock %} · ParkControl</title>
+
+    <!-- Si no hay token guardado, se vuelve al login antes de mostrar la página -->
+    <script>
+        try {
+            if (!localStorage.getItem("park_token")) {
+                window.location.replace("/login");
+            }
+        } catch (e) {
+            window.location.replace("/login");
+        }
+    </script>
+
+    <link rel="icon" type="image/svg+xml"
+          href="{{ url_for('static', filename='img/favicon.svg') }}">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Tipografías: Barlow (señalética) y JetBrains Mono (placas y montos) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap"
+          rel="stylesheet">
+
+    <!-- CSS propio -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+    {% block estilos %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- BARRA DE NAVEGACIÓN -->
+    <nav class="navbar navbar-expand-lg navbar-dark barra-park">
+        <div class="container">
+
+            <a class="navbar-brand marca" href="/">
+                <span class="marca-p">P</span>
+                <span class="marca-texto">
+                    ParkControl
+                    <small>INF-133 · Grupo 3</small>
+                </span>
+            </a>
+
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#menuNavegacion"
+                    aria-controls="menuNavegacion"
+                    aria-expanded="false"
+                    aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuNavegacion">
+
+                <ul class="navbar-nav mx-auto menu-park">
+                    <li class="nav-item"><a class="nav-link" href="/">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/registros">Entrada / Salida</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/espacios">Espacios</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/vehiculos">Vehículos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/tarifas">Tarifas</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/reportes">Reportes</a></li>
+                </ul>
+
+                <div class="sesion-park">
+                    <span class="sesion-usuario">
+                        <span class="sesion-punto"></span>
+                        <span id="nombreUsuario">usuario</span>
+                    </span>
+                    <button type="button" id="btnSalir" class="btn btn-salir">
+                        Salir
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO DE CADA PÁGINA -->
+    <main class="container py-4 py-lg-5">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="pie-park">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span><strong>ParkControl</strong> · Sistema de control de estacionamiento</span>
+            <span>Programación Web III · INF-133 · UMSA · Grupo 3</span>
+        </div>
+    </footer>
+
+    <!-- AVISOS (reemplazan a alert) -->
+    <div id="zonaAvisos" class="zona-avisos" aria-live="polite"></div>
+
+    <!-- MODAL DE CONFIRMACIÓN (reemplaza a confirm) -->
+    <div class="modal fade" id="modalConfirmar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-park">
+                <div class="modal-body">
+                    <div class="modal-icono">!</div>
+                    <h5 id="confirmarTitulo" class="mb-2">¿Confirmar?</h5>
+                    <p id="confirmarTexto" class="text-secondary mb-0"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-park-claro" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" id="confirmarAceptar" class="btn btn-park">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Funciones comunes: token, fetch, avisos -->
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>
