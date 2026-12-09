@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Espacios{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mapa.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="cabecera">
+    <div>
+        <span class="etiqueta">Módulo 02 · Problema 1</span>
+        <h1>Espacios</h1>
+        <p>Cajones del estacionamiento. Haz clic en un cajón del mapa para editarlo.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- FORMULARIO -->
+    <div class="col-lg-4">
+        <form id="formEspacio" class="panel panel-form" novalidate>
+
+            <div class="panel-titulo">
+                <h2 id="tituloFormEspacio">Nuevo espacio</h2>
+            </div>
+
+            <div class="mb-3">
+                <label for="codigoEspacio" class="form-label">Código</label>
+                <input type="text" id="codigoEspacio" class="form-control mono-input"
+                       maxlength="10" placeholder="D-001" required>
+                <div class="form-text">Letra de la fila, guion y número. Ej.: C-006</div>
+            </div>
+
+            <div class="mb-3">
+                <label for="tipoEspacio" class="form-label">Tipo de espacio</label>
+                <select id="tipoEspacio" class="form-select" required>
+                    <option value="Normal">Normal</option>
+                    <option value="Techado">Techado</option>
+                    <option value="Preferencial">Preferencial</option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label for="estadoEspacio" class="form-label">Estado</label>
+                <select id="estadoEspacio" class="form-select" required>
+                    <option value="Disponible">Disponible</option>
+                    <option value="Ocupado">Ocupado</option>
+                    <option value="Mantto">Mantenimiento</option>
+                </select>
+                <div class="form-text">Al registrar entradas y salidas el estado cambia solo.</div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" id="btnGuardarEspacio" class="btn btn-park flex-grow-1">
+                    Registrar espacio
+                </button>
+                <button type="button" id="btnCancelarEspacio" class="btn btn-park-claro d-none">
+                    Cancelar
+                </button>
+            </div>
+
+            <hr class="my-4">
+
+            <div class="row g-2 text-center">
+                <div class="col-4">
+                    <div class="dato-etiqueta">Libres</div>
+                    <div class="mono fs-4 fw-bold" style="color: var(--libre)" id="cuentaLibres">–</div>
+                </div>
+                <div class="col-4">
+                    <div class="dato-etiqueta">Ocupados</div>
+                    <div class="mono fs-4 fw-bold" style="color: var(--ocupado)" id="cuentaOcupados">–</div>
+                </div>
+                <div class="col-4">
+                    <div class="dato-etiqueta">Mantto</div>
+                    <div class="mono fs-4 fw-bold" style="color: var(--senal-oscuro)" id="cuentaMantto">–</div>
+                </div>
+            </div>
+            <div class="ocupacion mt-3" id="barraOcupacion"></div>
+        </form>
+    </div>
+
+    <!-- MAPA -->
+    <div class="col-lg-8">
+        <div class="panel">
+            <div class="panel-titulo flex-wrap">
+                <h2>Mapa</h2>
+                <div class="filtros" id="filtrosMapa">
+                    <button type="button" class="filtro activo" data-filtro="Todos">Todos</button>
+                    <button type="button" class="filtro" data-filtro="Disponible">Disponibles</button>
+                    <button type="button" class="filtro" data-filtro="Ocupado">Ocupados</button>
+                    <button type="button" class="filtro" data-filtro="Mantto">Mantenimiento</button>
+                </div>
+            </div>
+            <div id="mapaEspacios" class="mapa">
+                <p class="cargando mb-3">Cargando espacios...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TABLA -->
+<div class="panel mt-4">
+    <div class="panel-titulo">
+        <h2>Listado <span class="contador ms-1" id="contadorEspacios">0</span></h2>
+    </div>
+    <div class="tabla-contenedor">
+        <table class="tabla-park">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Código</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th>Vehículo dentro</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tablaEspacios">
+                <tr class="fila-vacia"><td colspan="6">Cargando...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
+<script src="{{ url_for('static', filename='js/espacios.js') }}"></script>
+{% endblock %}
