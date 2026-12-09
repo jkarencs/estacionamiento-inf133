@@ -14,10 +14,12 @@ const API = {
     tarifas: "/api/tarifas",
     espacios: "/api/espacios",
     registros: "/api/registros",
-    salida: function (id) { return "/api/registros/" + id + "/salida"; },
-    reporteEstacionados: "/api/reportes/estacionados",
-    reporteDisponibles: "/api/reportes/disponibles",
-    reporteIngresos: "/api/reportes/ingresos"
+    entrada: "/api/registros/ingreso",                 // POST { placa }
+    salida: function (id) { return "/api/registros/" + id + "/salida"; },   // PATCH
+    reporteEstacionados: "/api/consultas/vehiculos-estacionados",
+    reporteDisponibles: "/api/consultas/espacios-disponibles",
+    reporteIngresos: "/api/reportes/ingresos-por-fecha",       // ?fecha_inicio=&fecha_fin=
+    reporteOcupacion: "/api/reportes/ocupacion-por-fecha"
 };
 
 const CLAVE_TOKEN = "park_token";

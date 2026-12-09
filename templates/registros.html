@@ -31,19 +31,18 @@
                 <div id="infoVehiculo" class="form-text">Escriba o elija una placa registrada.</div>
             </div>
 
+            <!-- la tarifa y el espacio los asigna el backend; aquí solo se muestran -->
             <div class="mb-3">
                 <label for="entradaTarifa" class="form-label">Tarifa</label>
-                <select id="entradaTarifa" class="form-select" required>
+                <select id="entradaTarifa" class="form-select" disabled>
                     <option value="">Cargando tarifas...</option>
                 </select>
-                <div class="form-text">Se elige sola según el tipo del vehículo.</div>
+                <div class="form-text">Se aplica sola según el tipo del vehículo.</div>
             </div>
 
             <div class="mb-4">
-                <label for="entradaEspacio" class="form-label">Espacio</label>
-                <select id="entradaEspacio" class="form-select">
-                    <option value="">Asignar automáticamente</option>
-                </select>
+                <span class="form-label d-block">Espacio</span>
+                <div class="form-control bg-light text-secondary">Se asigna el primer espacio disponible</div>
                 <div class="form-text" id="infoLibres">&nbsp;</div>
             </div>
 

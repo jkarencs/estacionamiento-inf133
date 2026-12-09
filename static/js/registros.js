@@ -1,7 +1,9 @@
 /* =========================================================
    ParkControl · registros.js
-   Entrada:  POST /api/registros            { placa, id_tarifa, id_espacio? }
-   Salida:   PUT  /api/registros/<id>/salida
+   Entrada:  POST  /api/registros/ingreso      { placa }
+             (el backend elige la tarifa por el tipo de vehículo
+              y el primer espacio Disponible)
+   Salida:   PATCH /api/registros/<id>/salida
    Listado:  GET  /api/registros
    Eliminar: DELETE /api/registros/<id>
    ========================================================= */
@@ -109,17 +111,7 @@ function llenarTarifas(tarifas) {
 }
 
 function llenarEspaciosLibres(espacios) {
-    let select = document.getElementById("entradaEspacio");
-    select.innerHTML = '<option value="">Asignar automáticamente</option>';
-
     let libres = espacios.filter(function (e) { return e.estado === "Disponible"; });
-
-    for (let i = 0; i < libres.length; i++) {
-        let opcion = document.createElement("option");
-        opcion.value = libres[i].id_espacio;
-        opcion.textContent = libres[i].codigo_espacio + " · " + libres[i].tipo_espacio;
-        select.appendChild(opcion);
-    }
 
     document.getElementById("infoLibres").textContent =
         libres.length === 0 ? "No hay espacios disponibles." : libres.length + " espacios disponibles.";
@@ -131,6 +123,8 @@ function mostrarInfoVehiculo() {
     let placa = document.getElementById("entradaPlaca").value.trim();
     let info = document.getElementById("infoVehiculo");
     let vehiculo = vehiculosPorPlaca[placa];
+
+    document.getElementById("entradaTarifa").value = "";
 
     if (placa === "") {
         info.textContent = "Escriba o elija una placa registrada.";
@@ -162,16 +156,19 @@ function mostrarInfoVehiculo() {
 function registrarEntrada() {
 
     let placa = document.getElementById("entradaPlaca").value.trim().toUpperCase();
-    let idTarifa = document.getElementById("entradaTarifa").value;
-    let idEspacio = document.getElementById("entradaEspacio").value;
 
-    if (placa === "" || idTarifa === "") {
-        mostrarAviso("error", "Ingrese la placa y elija la tarifa.");
+    if (placa === "") {
+        mostrarAviso("error", "Ingrese la placa del vehículo.");
         return;
     }
 
     if (!vehiculosPorPlaca[placa]) {
         mostrarAviso("error", "La placa " + placa + " no está registrada.");
+        return;
+    }
+
+    if (document.getElementById("entradaTarifa").value === "") {
+        mostrarAviso("error", "No hay una tarifa para el tipo " + vehiculosPorPlaca[placa].tipo_vehiculo + ". Créela en Tarifas.");
         return;
     }
 
@@ -184,20 +181,15 @@ function registrarEntrada() {
         return;
     }
 
+    // el backend asigna la tarifa y el primer espacio Disponible
     let entrada = {
-        placa: placa,
-        id_tarifa: Number(idTarifa)
+        placa: placa
     };
-
-    // si no se elige, el backend asigna el primer espacio Disponible
-    if (idEspacio !== "") {
-        entrada.id_espacio = Number(idEspacio);
-    }
 
     let boton = document.getElementById("btnEntrada");
     boton.disabled = true;
 
-    apiFetch(API.registros, "POST", entrada)
+    apiFetch(API.entrada, "POST", entrada)
         .then(function (data) {
 
             let codigo = data.codigo_espacio ||
@@ -363,7 +355,7 @@ function datoTicket(etiqueta, valor) {
 }
 
 
-// PUT /api/registros/<id>/salida
+// PATCH /api/registros/<id>/salida
 function registrarSalida(r) {
 
     let texto =
@@ -376,7 +368,7 @@ function registrarSalida(r) {
 
             if (!aceptado) return;
 
-            apiFetch(API.salida(r.id_registro), "PUT")
+            apiFetch(API.salida(r.id_registro), "PATCH")
                 .then(function (data) {
                     let monto = data.monto_total !== undefined ? formatearMoneda(data.monto_total) : null;
                     mostrarAviso("exito",
