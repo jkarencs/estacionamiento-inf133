@@ -1,7 +1,9 @@
 /* =========================================================
    ParkControl · reportes.js
-   Problema 4: GET /api/reportes/estacionados y /api/reportes/disponibles
-   Problema 5: GET /api/reportes/ingresos?desde=AAAA-MM-DD&hasta=AAAA-MM-DD
+   Problema 4: GET /api/consultas/vehiculos-estacionados
+               GET /api/consultas/espacios-disponibles
+   Problema 5: GET /api/reportes/ingresos-por-fecha?fecha_inicio=&fecha_fin=
+               GET /api/reportes/ocupacion-por-fecha
 
    Si el backend todavía no tiene esas rutas (responde 404), los
    reportes se calculan aquí con /api/registros, /api/espacios y
@@ -109,6 +111,39 @@ function pedirReporte(url, respaldo) {
 
 /* ---------------- PROBLEMA 5: INGRESOS POR FECHA ---------------- */
 
+// Une los dos reportes del backend en una fila por fecha:
+// ocupación (vehículos y espacios usados) + ingresos (dinero cobrado)
+function ingresosDelBackend(desde, hasta) {
+
+    let urlIngresos = API.reporteIngresos;
+    if (desde && hasta) {
+        urlIngresos += "?fecha_inicio=" + desde + "&fecha_fin=" + hasta;
+    }
+
+    return Promise.all([
+        apiFetch(urlIngresos),
+        apiFetch(API.reporteOcupacion)
+    ])
+    .then(function (resultados) {
+
+        let cobradoPorFecha = {};
+        for (let i = 0; i < resultados[0].length; i++) {
+            let d = resultados[0][i];
+            cobradoPorFecha[claveFecha(d.fecha)] = Number(d.ingresos_totales || 0);
+        }
+
+        return resultados[1].map(function (d) {
+            let fecha = claveFecha(d.fecha);
+            return {
+                fecha: fecha,
+                ingresos: Number(d.total_vehiculos || 0),
+                espacios_usados: Number(d.espacios_utilizados || 0),
+                total_cobrado: cobradoPorFecha[fecha] || 0
+            };
+        });
+    });
+}
+
 function cargarIngresos() {
 
     let desde = document.getElementById("desde").value;
@@ -119,16 +154,17 @@ function cargarIngresos() {
         return;
     }
 
-    let url = API.reporteIngresos;
-    let parametros = [];
-    if (desde) parametros.push("desde=" + desde);
-    if (hasta) parametros.push("hasta=" + hasta);
-    if (parametros.length > 0) url += "?" + parametros.join("&");
-
-    pedirReporte(url, ingresosLocales)
+    ingresosDelBackend(desde, hasta)
+        .catch(function (error) {
+            if (error.status === 404 || error.status === 405) {
+                console.log("Ingresos calculados en el navegador");
+                return ingresosLocales();
+            }
+            throw error;
+        })
         .then(function (data) {
 
-            // se filtra también aquí por si el backend no usa desde/hasta
+            // ocupación-por-fecha no recibe fechas: el rango se filtra aquí
             let filas = data.filter(function (d) {
                 let fecha = claveFecha(d.fecha);
                 if (desde && fecha < desde) return false;
