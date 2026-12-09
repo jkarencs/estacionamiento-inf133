@@ -41,3 +41,11 @@ def login():
         token = create_access_token(identity=username)
         return jsonify(access_token=token)
     return jsonify({"error": "Credenciales incorrectas"}), 401
+
+@app.route('/vehiculos')
+def pagina_vehiculos():
+    return render_template("vehiculos.html")
+
+@app.route('/tarifas')
+def pagina_tarifas():
+    return render_template("tarifas.html")
