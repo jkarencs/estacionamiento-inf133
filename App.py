@@ -163,3 +163,99 @@ def eliminar_vehiculo(placa):
     cursor.close()
 
     return jsonify({"mensaje": "Vehículo eliminado", "placa": placa}), 200
+
+
+# ============================================
+# API: TARIFAS (CRUD)
+# ============================================
+
+# GET /api/tarifas - Listar todas las tarifas
+@app.route('/api/tarifas', methods=['GET'])
+@jwt_required()
+def listar_tarifas():
+    cursor = mysql.connection.cursor()
+    cursor.execute("SELECT * FROM tarifa ORDER BY id_tarifa")
+    tarifas = cursor.fetchall()
+    cursor.close()
+    return jsonify(tarifas)
+
+
+# GET /api/tarifas/<id>
+@app.route('/api/tarifas/<int:id>', methods=['GET'])
+@jwt_required()
+def obtener_tarifa(id):
+    cursor = mysql.connection.cursor()
+    cursor.execute("SELECT * FROM tarifa WHERE id_tarifa = %s", (id,))
+    tarifa = cursor.fetchone()
+    cursor.close()
+
+    if tarifa is None:
+        return jsonify({"error": "Tarifa no encontrada"}), 404
+    return jsonify(tarifa)
+
+
+# POST /api/tarifas
+@app.route('/api/tarifas', methods=['POST'])
+@jwt_required()
+def registrar_tarifa():
+    datos = request.get_json(silent=True)
+    if not datos:
+        return jsonify({"error": "Datos inválidos"}), 400
+
+    tipo_tarifa = datos.get('tipo_tarifa')
+    precio_hora = datos.get('precio_hora')
+
+    if not tipo_tarifa or precio_hora is None:
+        return jsonify({"error": "Tipo de tarifa y precio por hora son obligatorios"}), 400
+
+    cursor = mysql.connection.cursor()
+    sql = "INSERT INTO tarifa (tipo_tarifa, precio_hora) VALUES (%s, %s)"
+    cursor.execute(sql, (tipo_tarifa, precio_hora))
+    mysql.connection.commit()
+    cursor.close()
+
+    return jsonify({"mensaje": "Tarifa registrada"}), 201
+
+
+# PUT /api/tarifas/<id>
+@app.route('/api/tarifas/<int:id>', methods=['PUT'])
+@jwt_required()
+def modificar_tarifa(id):
+    datos = request.get_json(silent=True)
+    if not datos:
+        return jsonify({"error": "Datos inválidos"}), 400
+
+    tipo_tarifa = datos.get('tipo_tarifa')
+    precio_hora = datos.get('precio_hora')
+
+    cursor = mysql.connection.cursor()
+    cursor.execute("SELECT id_tarifa FROM tarifa WHERE id_tarifa = %s", (id,))
+    if not cursor.fetchone():
+        cursor.close()
+        return jsonify({"error": "Tarifa no encontrada"}), 404
+
+    sql = "UPDATE tarifa SET tipo_tarifa = %s, precio_hora = %s WHERE id_tarifa = %s"
+    cursor.execute(sql, (tipo_tarifa, precio_hora, id))
+    mysql.connection.commit()
+    cursor.close()
+
+    return jsonify({"mensaje": "Tarifa modificada", "id": id}), 200
+
+
+# DELETE /api/tarifas/<id>
+@app.route('/api/tarifas/<int:id>', methods=['DELETE'])
+@jwt_required()
+def eliminar_tarifa(id):
+    cursor = mysql.connection.cursor()
+
+    cursor.execute("SELECT COUNT(*) AS total FROM registro WHERE id_tarifa = %s", (id,))
+    resultado = cursor.fetchone()
+    if resultado['total'] > 0:
+        cursor.close()
+        return jsonify({"error": "No se puede eliminar: la tarifa tiene registros asociados"}), 400
+
+    cursor.execute("DELETE FROM tarifa WHERE id_tarifa = %s", (id,))
+    mysql.connection.commit()
+    cursor.close()
+
+    return jsonify({"mensaje": "Tarifa eliminada", "id": id}), 200
