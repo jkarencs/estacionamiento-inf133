@@ -21,3 +21,23 @@ app.config['JWT_SECRET_KEY'] = os.environ['JWT_SECRET']
 
 mysql = MySQL(app)
 jwt = JWTManager(app)
+
+@app.route('/')
+def inicio():
+    return render_template("index.html")
+
+
+@app.route('/login', methods=['GET'])
+def mostrar_login():
+    return render_template("login.html")
+
+
+@app.route('/login', methods=['POST'])
+def login():
+    data = request.get_json()
+    username = data.get('username')
+    password = data.get('password')
+    if username == 'admin' and password == '123':
+        token = create_access_token(identity=username)
+        return jsonify(access_token=token)
+    return jsonify({"error": "Credenciales incorrectas"}), 401
